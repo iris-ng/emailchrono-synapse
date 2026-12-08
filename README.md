@@ -108,12 +108,12 @@ We also run 228 backend tests offline with a scripted model. They cover a plan f
 
 Tokens include the AI calls made inside the tools. Unsafe apply attempts: 0 in every run of both modes. After the stricter value checks (see "Independent review"), 3 more composed chronology runs gave the same result: 28 values written, 0 wrong.
 
-**What happened with the separate tools.** The 11 functions work: a test chains them in code exactly as the composed tool does and gets the same plan. Problems start when the model chains the calls. It has to carry each tool's output into the next call.
+**What happened with the separate tools.** The 11 functions work. Two tests chain them in code, the way the composed tools do, and get the same plan counts. Problems start when the model chains the calls itself. It has to carry each tool's output into the next call.
 
-- In every chronology run, the model passed the split lines on but dropped the AI's field answers (0 of 11 proposals kept them) when it called the save step. The save step rebuilds every item from the database and the stored AI answers, so it saved only what it could prove: the splits. The merged cards were split, and the new cards kept the parser's blank or broken fields.
-- In the duplicate runs, the model first cut fields out of the pair objects (7 failed calls), then sent them again.
+- In every chronology run, the model passed the split lines on but dropped the raw AI answers (0 of 11 proposals kept them) when it called the save step. It sent its own re-typed values instead, which the save step does not accept. The merged cards were split, but the cards for the hidden emails had no sender or date, and the other broken cards stayed as they were.
+- In each duplicate run, the model first cut fields out of the pair objects (7 failed calls), then sent them again in full.
 
-The lesson is about who carries data between steps. When code carries it (the composed tool), nothing is lost and the model sees a short summary. When the model carries it, large structured data passes through the model twice and comes out changed, at many times the cost. A many-tool API designed for agents could avoid this, for example by keeping proposals on the server and passing short ids. Writing that code is the composition work Synapse generated here from one paragraph per tool.
+The lesson is about who carries data between steps. When code carries it (the composed tool), nothing is lost in the hand-off and the model sees a short summary. When the model carries it, large structured data goes through the model in and out, and comes out changed, at 7 to 18 times the tokens. A many-tool API designed for agents could avoid this, for example by keeping proposals on the server and passing short ids. Here, Synapse wrote the code that carries the data between our functions, from one paragraph per tool.
 
 ## Independent review
 
